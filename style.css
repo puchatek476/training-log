@@ -2075,6 +2075,7 @@ background: rgba(247, 120, 101, 0.04);
     border-top: 1px solid var(--border);
 }
 
+.long-term-iteration-notes-section,
 .long-term-plan-notes-section {
     margin-top: 24px;
 }

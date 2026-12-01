@@ -444,6 +444,12 @@ const longTermPlanNotesInput =
 const longTermPlanNotesStatus =
     document.querySelector("#longTermPlanNotesStatus");
 
+const longTermIterationNotesInput =
+    document.querySelector("#longTermIterationNotes");
+
+const longTermIterationNotesStatus =
+    document.querySelector("#longTermIterationNotesStatus");
+
 const longTermPlanIterationSelect =
     document.querySelector("#longTermPlanIterationSelect");
 
@@ -6758,6 +6764,7 @@ function openLongTermPlan(planId) {
     activeLongTermIterationId = latestIteration?.id ?? null;
     longTermPlanNotesInput.value = plan.notes || "";
     longTermPlanNotesStatus.textContent = "";
+    longTermIterationNotesStatus.textContent = "";
     longTermPlanListView.classList.add("hidden");
     longTermPlanDetailView.classList.remove("hidden");
     longTermPlanTitle.textContent = plan.name;
@@ -6766,6 +6773,8 @@ function openLongTermPlan(planId) {
 
 const longTermPlanNotesSaveTimers = new Map();
 const longTermPlanNotesSaveQueues = new Map();
+const longTermIterationNotesSaveTimers = new Map();
+const longTermIterationNotesSaveQueues = new Map();
 
 function saveLongTermPlanNotes(planId, notes) {
     const planKey = String(planId);
@@ -6813,12 +6822,81 @@ longTermPlanNotesInput.addEventListener("input", () => {
     }, 500));
 });
 
+function saveLongTermIterationNotes(iterationId, notes) {
+    const iterationKey = String(iterationId);
+    const previousSave = longTermIterationNotesSaveQueues.get(iterationKey) || Promise.resolve();
+    const savePromise = previousSave.catch(() => {}).then(async () => {
+        const { error } = await supabaseClient
+            .from("long_term_plan_iterations")
+            .update({ notes })
+            .eq("id", iterationId);
+        if (error) throw error;
+    });
+    longTermIterationNotesSaveQueues.set(iterationKey, savePromise);
+    savePromise.then(() => {
+        if (longTermIterationNotesSaveQueues.get(iterationKey) !== savePromise) return;
+        longTermIterationNotesSaveQueues.delete(iterationKey);
+        const plan = longTermPlans.find(item =>
+            item.iterations.some(candidate => String(candidate.id) === iterationKey)
+        );
+        const iteration = plan?.iterations.find(item =>
+            String(item.id) === iterationKey
+        );
+        if (String(activeLongTermIterationId) === iterationKey && iteration?.notes === notes) {
+            longTermIterationNotesStatus.textContent = "Notatki zapisane.";
+        }
+    }, error => {
+        if (longTermIterationNotesSaveQueues.get(iterationKey) === savePromise) {
+            longTermIterationNotesSaveQueues.delete(iterationKey);
+            const plan = longTermPlans.find(item =>
+                item.iterations.some(candidate => String(candidate.id) === iterationKey)
+            );
+            const iteration = plan?.iterations.find(item =>
+                String(item.id) === iterationKey
+            );
+            if (String(activeLongTermIterationId) === iterationKey && iteration?.notes === notes) {
+                longTermIterationNotesStatus.textContent =
+                    "Nie udało się zapisać notatek iteracji.";
+            }
+        }
+        console.error("Błąd zapisu notatek iteracji planu długoterminowego:", error);
+    });
+}
+
+longTermIterationNotesInput.addEventListener("input", () => {
+    const plan = longTermPlans.find(item =>
+        String(item.id) === String(activeLongTermPlanId)
+    );
+    const iteration = plan?.iterations.find(item =>
+        String(item.id) === String(activeLongTermIterationId)
+    );
+    if (!iteration) return;
+
+    iteration.notes = longTermIterationNotesInput.value;
+    longTermIterationNotesStatus.textContent = "Zapisywanie notatek...";
+    const iterationKey = String(iteration.id);
+    clearTimeout(longTermIterationNotesSaveTimers.get(iterationKey));
+    longTermIterationNotesSaveTimers.set(iterationKey, setTimeout(() => {
+        longTermIterationNotesSaveTimers.delete(iterationKey);
+        saveLongTermIterationNotes(iteration.id, iteration.notes);
+    }, 500));
+});
+
 function renderLongTermPlanGrid() {
     const plan = longTermPlans.find(item => String(item.id) === String(activeLongTermPlanId));
     if (!plan) return;
     const iteration = getSelectedLongTermPlanIteration(plan);
     if (!iteration) return;
     activeLongTermIterationId = iteration.id;
+    const iterationKey = String(iteration.id);
+    if (longTermIterationNotesInput.dataset.iterationId !== iterationKey) {
+        longTermIterationNotesInput.dataset.iterationId = iterationKey;
+        longTermIterationNotesStatus.textContent = "";
+    }
+    const iterationNotes = iteration.notes || "";
+    if (longTermIterationNotesInput.value !== iterationNotes) {
+        longTermIterationNotesInput.value = iterationNotes;
+    }
     const allIterations = getLongTermPlanIterations(plan);
     const isLatestIteration = allIterations.length &&
         String(iteration.id) === String(allIterations[allIterations.length - 1].id);
@@ -7033,6 +7111,7 @@ async function createLongTermPlan(event) {
                 weeks: iteration.weeks,
                 daysPerWeek: iteration.days_per_week,
                 columnNames,
+                notes: iteration.notes || "",
                 days: savedDays.map(day => ({
                     id: day.id,
                     weekIndex: day.week_index,
@@ -7203,6 +7282,7 @@ async function createLongTermPlanIteration() {
             weeks: savedIteration.weeks,
             daysPerWeek: savedIteration.days_per_week,
             columnNames: [...sourceIteration.columnNames],
+            notes: savedIteration.notes || "",
             days: savedDays.map(day => ({
                 id: day.id,
                 weekIndex: day.week_index,
@@ -8815,6 +8895,7 @@ async function fetchDataFromSupabase() {
                     iterationNumber: iteration.iteration_number,
                     weeks: iteration.weeks,
                     daysPerWeek: iteration.days_per_week,
+                    notes: iteration.notes || "",
                     columnNames: Array.isArray(iteration.column_names)
                         ? iteration.column_names
                         : Array.from(
