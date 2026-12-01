@@ -405,7 +405,14 @@
     <header class="topbar">
         <div>
             <p class="eyebrow">PLAN TRENINGOWY</p>
-            <h1>Plan długoterminowy</h1>
+            <div class="training-plan-mode-switch" aria-label="Rodzaj planu">
+                <button id="unitTrainingPlanTab" type="button" class="training-plan-mode-button active" aria-pressed="true">
+                    Plan jednostkowy
+                </button>
+                <button id="longTermTrainingPlanTab" type="button" class="training-plan-mode-button" aria-pressed="false">
+                    Plany długoterminowe
+                </button>
+            </div>
         </div>
         <button id="backToHistoryFromTrainingPlanButton" class="button button-secondary">
             ← Historia
@@ -413,7 +420,7 @@
     </header>
 
     <main>
-        <section class="workouts-section training-plan-section">
+        <section id="unitTrainingPlanSection" class="workouts-section training-plan-section">
             <p id="trainingPlanStatus" class="training-plan-status-message" role="status"></p>
             <section id="trainingPlanWorkoutListView" aria-labelledby="trainingPlanWorkoutListTitle">
                 <div class="training-plan-view-heading">
@@ -453,6 +460,68 @@
                 <section class="training-plan-history" aria-labelledby="trainingPlanHistoryTitle">
                     <h3 id="trainingPlanHistoryTitle">Wcześniejsze treningi</h3>
                     <div id="trainingPlanHistory"></div>
+                </section>
+            </section>
+        </section>
+        <section id="longTermTrainingPlanSection" class="workouts-section training-plan-section hidden">
+            <p id="longTermPlanStatus" class="training-plan-status-message" role="status"></p>
+            <section id="longTermPlanListView">
+                <div class="training-plan-view-heading">
+                    <div>
+                        <p class="eyebrow">DŁUGOTERMINOWE PLANOWANIE</p>
+                        <h2>Moje plany</h2>
+                    </div>
+                    <button id="createLongTermPlanButton" type="button" class="button button-primary">
+                        <span class="plus">+</span>
+                        Utwórz plan
+                    </button>
+                </div>
+                <div id="longTermPlanList" class="long-term-plan-list"></div>
+            </section>
+            <section id="longTermPlanDetailView" class="hidden">
+                <div class="training-plan-view-heading long-term-plan-detail-heading">
+                    <button id="backToLongTermPlansButton" type="button" class="button button-secondary">
+                        ← Wszystkie plany
+                    </button>
+                    <div class="long-term-plan-title">
+                        <p class="eyebrow">PLAN DŁUGOTERMINOWY</p>
+                        <h2 id="longTermPlanTitle"></h2>
+                        <button id="renameLongTermPlanButton" type="button" class="button button-secondary">
+                            Zmień nazwę
+                        </button>
+                    </div>
+                </div>
+                <div class="long-term-plan-controls">
+                    <label class="long-term-plan-iteration-picker">
+                        Iteracja
+                        <select id="longTermPlanIterationSelect"></select>
+                    </label>
+                    <button id="createLongTermPlanIterationButton" type="button" class="button button-primary">
+                        Nowa iteracja
+                    </button>
+                </div>
+                <div class="long-term-plan-controls">
+                    <div class="long-term-plan-controls-group">
+                        <button id="addLongTermPlanWeekButton" type="button" class="button button-secondary">+ Tydzień</button>
+                        <button id="removeLongTermPlanWeekButton" type="button" class="button button-secondary">− Tydzień</button>
+                    </div>
+                    <div class="long-term-plan-controls-group">
+                        <button id="addLongTermPlanColumnButton" type="button" class="button button-secondary">+ Kolumna</button>
+                        <button id="removeLongTermPlanColumnButton" type="button" class="button button-secondary">− Kolumna</button>
+                    </div>
+                </div>
+                <div id="longTermPlanGrid" class="long-term-plan-grid" tabindex="0"></div>
+                <section class="workout-notes-section long-term-plan-notes-section">
+                    <label class="form-field" for="longTermPlanNotes">
+                        Notatki planu
+                        <textarea
+                            id="longTermPlanNotes"
+                            class="long-term-plan-notes-input"
+                            placeholder="Notatki dotyczące całego planu..."
+                            rows="5"
+                        ></textarea>
+                    </label>
+                    <p id="longTermPlanNotesStatus" class="training-plan-status-message" role="status"></p>
                 </section>
             </section>
         </section>
@@ -753,6 +822,14 @@
         <div class="active-header-actions">
 
     <button
+        id="pinWorkoutToLongTermPlanButton"
+        class="button button-secondary hidden"
+        type="button"
+    >
+        Przypnij dzień z planu
+    </button>
+
+    <button
         id="editWorkoutButton"
         class="button button-secondary"
         type="button"
@@ -774,6 +851,7 @@
         Dodaj ćwiczenie
     </button>
 
+    <section id="activeWorkoutLongTermPins" class="active-workout-long-term-pins"></section>
 
     <section class="workout-notes-section">
 
@@ -916,6 +994,83 @@
             <button type="submit" id="confirmMovePlannedExerciseButton" class="button button-primary">
                 Przenieś
             </button>
+        </div>
+    </form>
+</dialog>
+
+<dialog id="createLongTermPlanDialog" class="dialog">
+    <form id="createLongTermPlanForm">
+        <div class="dialog-heading">
+            <div>
+                <h2>Nowy plan długoterminowy</h2>
+                <p class="muted">Domyślnie utworzymy 4 tygodnie po 4 dni.</p>
+            </div>
+        </div>
+        <label class="form-field">
+            Nazwa planu
+            <input id="longTermPlanName" type="text" required maxlength="100" placeholder="Np. Cykl przygotowawczy">
+        </label>
+        <div class="dialog-grid">
+            <label class="form-field">
+                Liczba tygodni
+                <input id="longTermPlanWeeks" type="number" min="1" value="4" required>
+            </label>
+            <label class="form-field">
+                Treningi w tygodniu
+                <input id="longTermPlanDays" type="number" min="1" value="4" required>
+            </label>
+        </div>
+        <p id="createLongTermPlanStatus" class="training-plan-status-message" role="status"></p>
+        <div class="dialog-actions">
+            <button type="button" id="cancelCreateLongTermPlanButton" class="button button-secondary">Anuluj</button>
+            <button type="submit" id="confirmCreateLongTermPlanButton" class="button button-primary">Utwórz plan</button>
+        </div>
+    </form>
+</dialog>
+
+<dialog id="pinWorkoutToLongTermPlanDialog" class="dialog">
+    <form id="pinWorkoutToLongTermPlanForm">
+        <div class="dialog-heading">
+            <div>
+                <h2>Przypnij trening do planu</h2>
+                <p id="pinWorkoutPlanName" class="muted"></p>
+            </div>
+        </div>
+        <label class="form-field">
+            Plan długoterminowy
+            <select id="pinWorkoutPlanSelect" required></select>
+        </label>
+        <label class="form-field">
+            Iteracja
+            <select id="pinWorkoutIterationSelect" required disabled></select>
+        </label>
+        <label class="form-field">
+            Pole planu
+            <select id="pinWorkoutDaySelect" disabled></select>
+        </label>
+        <p id="pinWorkoutToLongTermPlanStatus" class="training-plan-status-message" role="status"></p>
+        <div class="dialog-actions">
+            <button type="button" id="cancelPinWorkoutToLongTermPlanButton" class="button button-secondary">Anuluj</button>
+            <button type="submit" id="confirmPinWorkoutToLongTermPlanButton" class="button button-primary">Przypnij</button>
+        </div>
+    </form>
+</dialog>
+
+<dialog id="renameLongTermPlanDialog" class="dialog">
+    <form id="renameLongTermPlanForm">
+        <div class="dialog-heading">
+            <div>
+                <h2>Zmień nazwę planu</h2>
+            </div>
+        </div>
+        <label class="form-field">
+            Nazwa planu
+            <input id="renameLongTermPlanInput" type="text" required maxlength="100">
+        </label>
+        <p id="renameLongTermPlanStatus" class="training-plan-status-message" role="status"></p>
+        <div class="dialog-actions">
+            <button type="button" id="cancelRenameLongTermPlanButton" class="button button-secondary">Anuluj</button>
+            <button type="submit" id="confirmRenameLongTermPlanButton" class="button button-primary">Zapisz nazwę</button>
         </div>
     </form>
 </dialog>

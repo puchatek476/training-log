@@ -408,6 +408,102 @@ const trainingPlanSelectedExercises =
 const trainingPlanHistory =
     document.querySelector("#trainingPlanHistory");
 
+const unitTrainingPlanTab =
+    document.querySelector("#unitTrainingPlanTab");
+
+const longTermTrainingPlanTab =
+    document.querySelector("#longTermTrainingPlanTab");
+
+const unitTrainingPlanSection =
+    document.querySelector("#unitTrainingPlanSection");
+
+const longTermTrainingPlanSection =
+    document.querySelector("#longTermTrainingPlanSection");
+
+const longTermPlanStatus =
+    document.querySelector("#longTermPlanStatus");
+
+const longTermPlanListView =
+    document.querySelector("#longTermPlanListView");
+
+const longTermPlanDetailView =
+    document.querySelector("#longTermPlanDetailView");
+
+const longTermPlanList =
+    document.querySelector("#longTermPlanList");
+
+const longTermPlanTitle =
+    document.querySelector("#longTermPlanTitle");
+
+const longTermPlanGrid =
+    document.querySelector("#longTermPlanGrid");
+
+const longTermPlanNotesInput =
+    document.querySelector("#longTermPlanNotes");
+
+const longTermPlanNotesStatus =
+    document.querySelector("#longTermPlanNotesStatus");
+
+const longTermPlanIterationSelect =
+    document.querySelector("#longTermPlanIterationSelect");
+
+const createLongTermPlanDialog =
+    document.querySelector("#createLongTermPlanDialog");
+
+const createLongTermPlanForm =
+    document.querySelector("#createLongTermPlanForm");
+
+const longTermPlanName =
+    document.querySelector("#longTermPlanName");
+
+const longTermPlanWeeks =
+    document.querySelector("#longTermPlanWeeks");
+
+const longTermPlanDays =
+    document.querySelector("#longTermPlanDays");
+
+const createLongTermPlanStatus =
+    document.querySelector("#createLongTermPlanStatus");
+
+const pinWorkoutToLongTermPlanDialog =
+    document.querySelector("#pinWorkoutToLongTermPlanDialog");
+
+const pinWorkoutToLongTermPlanForm =
+    document.querySelector("#pinWorkoutToLongTermPlanForm");
+
+const pinWorkoutPlanName =
+    document.querySelector("#pinWorkoutPlanName");
+
+const pinWorkoutPlanSelect =
+    document.querySelector("#pinWorkoutPlanSelect");
+
+const pinWorkoutIterationSelect =
+    document.querySelector("#pinWorkoutIterationSelect");
+
+const pinWorkoutDaySelect =
+    document.querySelector("#pinWorkoutDaySelect");
+
+const pinWorkoutToLongTermPlanStatus =
+    document.querySelector("#pinWorkoutToLongTermPlanStatus");
+
+const activeWorkoutLongTermPins =
+    document.querySelector("#activeWorkoutLongTermPins");
+
+const pinWorkoutToLongTermPlanButton =
+    document.querySelector("#pinWorkoutToLongTermPlanButton");
+
+const renameLongTermPlanDialog =
+    document.querySelector("#renameLongTermPlanDialog");
+
+const renameLongTermPlanForm =
+    document.querySelector("#renameLongTermPlanForm");
+
+const renameLongTermPlanInput =
+    document.querySelector("#renameLongTermPlanInput");
+
+const renameLongTermPlanStatus =
+    document.querySelector("#renameLongTermPlanStatus");
+
 const backToTrainingPlanWorkoutsButton =
     document.querySelector("#backToTrainingPlanWorkoutsButton");
 
@@ -441,6 +537,9 @@ const confirmMovePlannedExerciseButton =
 let activeTrainingPlanWorkoutId = null;
 let movingPlannedExerciseId = null;
 let movingPlannedExerciseWorkoutId = null;
+let longTermPlans = [];
+let activeLongTermPlanId = null;
+let activeLongTermIterationId = null;
 const plannedSetsSaveTimers = new Map();
 const plannedSetsSaveQueues = new Map();
 
@@ -839,6 +938,7 @@ editWorkoutButton.addEventListener(
 
 function setWorkoutEditing(isEditing) {
     isWorkoutEditing = isEditing;
+    pinWorkoutToLongTermPlanButton.classList.toggle("hidden", !isWorkoutEditing);
 
     if (!isWorkoutEditing) {
         isActiveWorkoutGymEditing = false;
@@ -2965,6 +3065,9 @@ function renderActiveWorkout() {
 
     updateAddExerciseButtonVisibility();
     renderActiveWorkoutGymControl(workout);
+    renderActiveWorkoutLongTermPins(
+        workouts.find(workout => String(workout.id) === String(activeWorkoutId))
+    );
 
     const nameField =
         document.querySelector(
@@ -6580,6 +6683,1037 @@ function savePlannedSets(exercise) {
     }, 400));
 }
 
+function showUnitTrainingPlanTab() {
+    unitTrainingPlanSection.classList.remove("hidden");
+    longTermTrainingPlanSection.classList.add("hidden");
+    unitTrainingPlanTab.classList.add("active");
+    unitTrainingPlanTab.setAttribute("aria-pressed", "true");
+    longTermTrainingPlanTab.classList.remove("active");
+    longTermTrainingPlanTab.setAttribute("aria-pressed", "false");
+}
+
+function showLongTermTrainingPlanTab() {
+    unitTrainingPlanSection.classList.add("hidden");
+    longTermTrainingPlanSection.classList.remove("hidden");
+    longTermTrainingPlanTab.classList.add("active");
+    longTermTrainingPlanTab.setAttribute("aria-pressed", "true");
+    unitTrainingPlanTab.classList.remove("active");
+    unitTrainingPlanTab.setAttribute("aria-pressed", "false");
+    renderLongTermPlanList();
+}
+
+function renderLongTermPlanList() {
+    longTermPlanListView.classList.remove("hidden");
+    longTermPlanDetailView.classList.add("hidden");
+    activeLongTermPlanId = null;
+    activeLongTermIterationId = null;
+    longTermPlanList.innerHTML = longTermPlans.length
+        ? longTermPlans.map(plan => {
+            const latestIteration = getLatestLongTermPlanIteration(plan);
+            const iterationCount = plan.iterations.filter(item =>
+                item.iterationNumber > 0
+            ).length;
+            return `
+                <article class="long-term-plan-card">
+                    <button type="button" class="long-term-plan-card-open" data-open-long-term-plan="${escapeHtml(String(plan.id))}">
+                        <strong>${escapeHtml(plan.name)}</strong>
+                        <span>${iterationCount} iter. · ${latestIteration
+                            ? `${latestIteration.weeks} tyg. · ${latestIteration.daysPerWeek} dni w tygodniu`
+                            : "brak utworzonej iteracji"}</span>
+                    </button>
+                    <button
+                        type="button"
+                        class="button button-danger long-term-plan-delete-button"
+                        data-delete-long-term-plan="${escapeHtml(String(plan.id))}"
+                        aria-label="Usuń plan ${escapeHtml(plan.name)}"
+                    >Usuń plan</button>
+                </article>
+            `;
+        }).join("")
+        : `<p class="training-plan-empty">Nie masz jeszcze planów długoterminowych.</p>`;
+}
+
+function getLongTermPlanIterations(plan) {
+    return [...(plan?.iterations || [])].sort(
+        (a, b) => a.iterationNumber - b.iterationNumber
+    );
+}
+
+function getLatestLongTermPlanIteration(plan) {
+    const iterations = getLongTermPlanIterations(plan);
+    return iterations[iterations.length - 1];
+}
+
+function getSelectedLongTermPlanIteration(plan) {
+    return getLongTermPlanIterations(plan).find(iteration =>
+        String(iteration.id) === String(activeLongTermIterationId)
+    ) || getLatestLongTermPlanIteration(plan);
+}
+
+function openLongTermPlan(planId) {
+    const plan = longTermPlans.find(item => String(item.id) === String(planId));
+    if (!plan) return;
+    activeLongTermPlanId = plan.id;
+    const latestIteration = getLatestLongTermPlanIteration(plan);
+    activeLongTermIterationId = latestIteration?.id ?? null;
+    longTermPlanNotesInput.value = plan.notes || "";
+    longTermPlanNotesStatus.textContent = "";
+    longTermPlanListView.classList.add("hidden");
+    longTermPlanDetailView.classList.remove("hidden");
+    longTermPlanTitle.textContent = plan.name;
+    renderLongTermPlanGrid();
+}
+
+const longTermPlanNotesSaveTimers = new Map();
+const longTermPlanNotesSaveQueues = new Map();
+
+function saveLongTermPlanNotes(planId, notes) {
+    const planKey = String(planId);
+    const previousSave = longTermPlanNotesSaveQueues.get(planKey) || Promise.resolve();
+    const savePromise = previousSave.catch(() => {}).then(async () => {
+        const { error } = await supabaseClient
+            .from("long_term_plans")
+            .update({ notes })
+            .eq("id", planId);
+        if (error) throw error;
+    });
+    longTermPlanNotesSaveQueues.set(planKey, savePromise);
+    savePromise.then(() => {
+        if (longTermPlanNotesSaveQueues.get(planKey) !== savePromise) return;
+        longTermPlanNotesSaveQueues.delete(planKey);
+        const plan = longTermPlans.find(item => String(item.id) === planKey);
+        if (String(activeLongTermPlanId) === planKey && plan?.notes === notes) {
+            longTermPlanNotesStatus.textContent = "Notatki zapisane.";
+        }
+    }, error => {
+        if (longTermPlanNotesSaveQueues.get(planKey) === savePromise) {
+            longTermPlanNotesSaveQueues.delete(planKey);
+            const plan = longTermPlans.find(item => String(item.id) === planKey);
+            if (String(activeLongTermPlanId) === planKey && plan?.notes === notes) {
+                longTermPlanNotesStatus.textContent = "Nie udało się zapisać notatek planu.";
+            }
+        }
+        console.error("Błąd zapisu notatek planu długoterminowego:", error);
+    });
+}
+
+longTermPlanNotesInput.addEventListener("input", () => {
+    const plan = longTermPlans.find(item =>
+        String(item.id) === String(activeLongTermPlanId)
+    );
+    if (!plan) return;
+
+    plan.notes = longTermPlanNotesInput.value;
+    longTermPlanNotesStatus.textContent = "Zapisywanie notatek...";
+    const planKey = String(plan.id);
+    clearTimeout(longTermPlanNotesSaveTimers.get(planKey));
+    longTermPlanNotesSaveTimers.set(planKey, setTimeout(() => {
+        longTermPlanNotesSaveTimers.delete(planKey);
+        saveLongTermPlanNotes(plan.id, plan.notes);
+    }, 500));
+});
+
+function renderLongTermPlanGrid() {
+    const plan = longTermPlans.find(item => String(item.id) === String(activeLongTermPlanId));
+    if (!plan) return;
+    const iteration = getSelectedLongTermPlanIteration(plan);
+    if (!iteration) return;
+    activeLongTermIterationId = iteration.id;
+    const allIterations = getLongTermPlanIterations(plan);
+    const isLatestIteration = allIterations.length &&
+        String(iteration.id) === String(allIterations[allIterations.length - 1].id);
+    if (!Array.isArray(iteration.columnNames) || iteration.columnNames.length !== iteration.daysPerWeek) {
+        iteration.columnNames = Array.from(
+            { length: iteration.daysPerWeek },
+            (_, dayIndex) => `Dzień ${dayIndex + 1}`
+        );
+    }
+    const daysByPosition = new Map(iteration.days.map(day =>
+        [`${day.weekIndex}:${day.dayIndex}`, day]
+    ));
+    const workoutsById = new Map(workouts.map(workout =>
+        [String(workout.id), workout]
+    ));
+    const isPlanRecipe = iteration.iterationNumber === 0;
+    const isEditableIteration = isLatestIteration || isPlanRecipe;
+    longTermPlanIterationSelect.innerHTML = allIterations.map(item => `
+        <option value="${escapeHtml(String(item.id))}" ${String(item.id) === String(iteration.id) ? "selected" : ""}>
+            ${item.iterationNumber === 0
+                ? "Przepis planu (iteracja 0)"
+                : `Iteracja ${item.iterationNumber}${String(item.id) === String(allIterations[allIterations.length - 1].id) ? " (aktualna)" : ""}`}
+        </option>
+    `).join("");
+    document.querySelector("#createLongTermPlanIterationButton").disabled = isPlanRecipe;
+    document.querySelector("#addLongTermPlanWeekButton").disabled = !isLatestIteration;
+    document.querySelector("#removeLongTermPlanWeekButton").disabled = !isLatestIteration;
+    document.querySelector("#addLongTermPlanColumnButton").disabled = !isLatestIteration;
+    document.querySelector("#removeLongTermPlanColumnButton").disabled = !isLatestIteration;
+    longTermPlanStatus.textContent = isPlanRecipe
+        ? `Przepis planu · ${iteration.weeks} tyg. · ${iteration.daysPerWeek} kolumn`
+        : isLatestIteration
+            ? `Iteracja ${iteration.iterationNumber} · ${iteration.weeks} tyg. · ${iteration.daysPerWeek} kolumn`
+            : `Iteracja ${iteration.iterationNumber} · archiwalna (tylko do podglądu)`;
+    const rows = [];
+    rows.push(`
+        <div class="long-term-plan-grid-corner"></div>
+        ${Array.from({ length: iteration.daysPerWeek }, (_, dayIndex) => `
+            <div class="long-term-plan-grid-header">
+                <input
+                    type="text"
+                    class="long-term-plan-column-name"
+                    data-column-index="${dayIndex}"
+                    data-iteration-id="${escapeHtml(String(iteration.id))}"
+                    value="${escapeHtml(iteration.columnNames[dayIndex] || `Dzień ${dayIndex + 1}`)}"
+                    maxlength="50"
+                    aria-label="Nazwa kolumny ${dayIndex + 1}"
+                    ${isEditableIteration ? "" : "readonly"}
+                >
+            </div>
+        `).join("")}
+    `);
+    for (let weekIndex = 0; weekIndex < iteration.weeks; weekIndex++) {
+        rows.push(`<div class="long-term-plan-week-header">Tydzień ${weekIndex + 1}</div>`);
+        for (let dayIndex = 0; dayIndex < iteration.daysPerWeek; dayIndex++) {
+            const day = daysByPosition.get(`${weekIndex}:${dayIndex}`);
+            const pinnedWorkoutIds = day?.workoutIds ||
+                (day?.workoutId ? [day.workoutId] : []);
+            const pinnedWorkouts = pinnedWorkoutIds
+                .map(id => workoutsById.get(String(id)))
+                .filter(Boolean);
+            rows.push(`
+                <div class="long-term-plan-day-card ${pinnedWorkouts.length ? "is-pinned" : ""} ${day?.needsReview ? "needs-review" : ""} ${isEditableIteration ? "" : "is-archived"}">
+                    <textarea
+                        class="long-term-plan-day"
+                        data-long-term-week="${weekIndex}"
+                        data-long-term-day="${dayIndex}"
+                        data-iteration-id="${escapeHtml(String(iteration.id))}"
+                        data-long-term-day-id="${day?.id ? escapeHtml(String(day.id)) : ""}"
+                        rows="3"
+                        aria-label="${isPlanRecipe ? "Przepis planu" : `Plan: iteracja ${iteration.iterationNumber}`}, tydzień ${weekIndex + 1}, ${escapeHtml(iteration.columnNames[dayIndex] || `Dzień ${dayIndex + 1}`)}"
+                        placeholder="${isPlanRecipe ? "Wpisz przepis lub sposób wyliczania..." : "Wpisz plan dnia..."}"
+                        ${isEditableIteration ? "" : "readonly"}
+                    >${escapeHtml(day?.content || "")}</textarea>
+                    <div class="long-term-plan-day-workouts">
+                        ${pinnedWorkouts.length
+                            ? pinnedWorkouts.map(workout => `
+                                <button
+                                    type="button"
+                                    class="long-term-plan-open-workout"
+                                    data-open-pinned-workout="${escapeHtml(String(workout.id))}"
+                                >Otwórz: ${escapeHtml(workout.name)}</button>
+                            `).join("")
+                            : `<button type="button" class="long-term-plan-open-workout" disabled>Brak przypiętego treningu</button>`}
+                    </div>
+                </div>
+            `);
+        }
+    }
+    longTermPlanGrid.style.setProperty("--long-term-plan-columns", iteration.daysPerWeek);
+    longTermPlanGrid.innerHTML = rows.join("");
+}
+
+function openRenameLongTermPlanDialog() {
+    const plan = longTermPlans.find(item => String(item.id) === String(activeLongTermPlanId));
+    if (!plan) return;
+    renameLongTermPlanInput.value = plan.name;
+    renameLongTermPlanStatus.textContent = "";
+    renameLongTermPlanDialog.showModal();
+    renameLongTermPlanInput.focus();
+    renameLongTermPlanInput.select();
+}
+
+async function renameLongTermPlan(event) {
+    event.preventDefault();
+    const plan = longTermPlans.find(item => String(item.id) === String(activeLongTermPlanId));
+    const name = renameLongTermPlanInput.value.trim();
+    if (!plan || !name) return;
+
+    const submitButton = document.querySelector("#confirmRenameLongTermPlanButton");
+    submitButton.disabled = true;
+    renameLongTermPlanStatus.textContent = "";
+    try {
+        const { error } = await supabaseClient
+            .from("long_term_plans")
+            .update({ name })
+            .eq("id", plan.id);
+        if (error) throw error;
+        plan.name = name;
+        longTermPlanTitle.textContent = name;
+        renameLongTermPlanDialog.close();
+        renderLongTermPlanList();
+        openLongTermPlan(plan.id);
+    } catch (error) {
+        console.error("Błąd zmiany nazwy planu:", error);
+        renameLongTermPlanStatus.textContent = "Nie udało się zmienić nazwy planu.";
+    } finally {
+        submitButton.disabled = false;
+    }
+}
+
+async function insertLongTermPlanDays(rows) {
+    const savedDays = [];
+    const batchSize = 500;
+    for (let offset = 0; offset < rows.length; offset += batchSize) {
+        const { data, error } = await supabaseClient
+            .from("long_term_plan_days")
+            .insert(rows.slice(offset, offset + batchSize))
+            .select();
+        if (error) throw error;
+        savedDays.push(...(data || []));
+    }
+    return savedDays;
+}
+
+async function createLongTermPlan(event) {
+    event.preventDefault();
+    const name = longTermPlanName.value.trim();
+    const weeks = Number(longTermPlanWeeks.value);
+    const daysPerWeek = Number(longTermPlanDays.value);
+    if (!name || !Number.isInteger(weeks) || !Number.isInteger(daysPerWeek) ||
+        weeks < 1 || daysPerWeek < 1) return;
+    const confirmButton = document.querySelector("#confirmCreateLongTermPlanButton");
+    confirmButton.disabled = true;
+    createLongTermPlanStatus.textContent = "";
+    let createdPlanId = null;
+    try {
+        const { data: { user } } = await supabaseClient.auth.getUser();
+        if (!user) throw new Error("Musisz być zalogowany.");
+        const { data: plan, error } = await supabaseClient
+            .from("long_term_plans")
+            .insert({
+                user_id: user.id,
+                name,
+                weeks,
+                days_per_week: daysPerWeek,
+                column_names: Array.from(
+                    { length: daysPerWeek },
+                    (_, dayIndex) => `Dzień ${dayIndex + 1}`
+                )
+            })
+            .select()
+            .single();
+        if (error) throw error;
+        createdPlanId = plan.id;
+        const columnNames = Array.from(
+            { length: daysPerWeek },
+            (_, dayIndex) => `Dzień ${dayIndex + 1}`
+        );
+        const planIterations = [];
+        for (const iterationNumber of [0, 1]) {
+            const { data: iteration, error: iterationError } = await supabaseClient
+                .from("long_term_plan_iterations")
+                .insert({
+                    plan_id: plan.id,
+                    iteration_number: iterationNumber,
+                    weeks,
+                    days_per_week: daysPerWeek,
+                    column_names: columnNames
+                })
+                .select()
+                .single();
+            if (iterationError) throw iterationError;
+
+            const dayRows = [];
+            for (let weekIndex = 0; weekIndex < weeks; weekIndex++) {
+                for (let dayIndex = 0; dayIndex < daysPerWeek; dayIndex++) {
+                    dayRows.push({
+                        plan_id: plan.id,
+                        iteration_id: iteration.id,
+                        week_index: weekIndex,
+                        day_index: dayIndex,
+                        content: "",
+                        needs_review: false
+                    });
+                }
+            }
+            const savedDays = await insertLongTermPlanDays(dayRows);
+            planIterations.push({
+                id: iteration.id,
+                iterationNumber: iteration.iteration_number,
+                weeks: iteration.weeks,
+                daysPerWeek: iteration.days_per_week,
+                columnNames,
+                days: savedDays.map(day => ({
+                    id: day.id,
+                    weekIndex: day.week_index,
+                    dayIndex: day.day_index,
+                    content: day.content || "",
+                    needsReview: day.needs_review,
+                    workoutId: day.workout_id,
+                    workoutIds: []
+                }))
+            });
+        }
+        longTermPlans.unshift({
+            id: plan.id,
+            name: plan.name,
+            notes: plan.notes || "",
+            iterations: planIterations
+        });
+        createLongTermPlanDialog.close();
+        createLongTermPlanForm.reset();
+        longTermPlanWeeks.value = "4";
+        longTermPlanDays.value = "4";
+        openLongTermPlan(plan.id);
+    } catch (error) {
+        console.error("Błąd tworzenia planu długoterminowego:", error);
+        if (createdPlanId !== null) {
+            const { error: cleanupError } = await supabaseClient
+                .from("long_term_plans")
+                .delete()
+                .eq("id", createdPlanId);
+            if (cleanupError) {
+                console.error("Nie udało się wycofać niekompletnego planu:", cleanupError);
+            }
+        }
+        createLongTermPlanStatus.textContent =
+            "Nie udało się utworzyć planu. Najpierw zastosuj migrację tabel w Supabase.";
+    } finally {
+        confirmButton.disabled = false;
+    }
+}
+
+async function saveLongTermPlanDay(textarea) {
+    const iterationId = textarea.dataset.iterationId;
+    const plan = longTermPlans.find(item =>
+        item.iterations.some(iteration => String(iteration.id) === String(iterationId))
+    );
+    const iteration = plan?.iterations.find(item =>
+        String(item.id) === String(iterationId)
+    );
+    if (!iteration) return;
+    const weekIndex = Number(textarea.dataset.longTermWeek);
+    const dayIndex = Number(textarea.dataset.longTermDay);
+    const content = textarea.value;
+    let day = iteration.days.find(item =>
+        item.weekIndex === weekIndex && item.dayIndex === dayIndex
+    );
+    try {
+        let savedDay;
+        if (day?.id) {
+            const { data, error } = await supabaseClient
+                .from("long_term_plan_days")
+                .update({ content, needs_review: false })
+                .eq("id", day.id)
+                .select()
+                .single();
+            if (error) throw error;
+            savedDay = data;
+        } else {
+            const { data, error } = await supabaseClient
+                .from("long_term_plan_days")
+                .insert({
+                    plan_id: plan.id,
+                    iteration_id: iteration.id,
+                    week_index: weekIndex,
+                    day_index: dayIndex,
+                    content,
+                    needs_review: false
+                })
+                .select()
+                .single();
+            if (error) throw error;
+            savedDay = data;
+        }
+        if (!day) {
+            day = {
+                id: savedDay.id,
+                weekIndex,
+                dayIndex,
+                content,
+                needsReview: false,
+                workoutId: null,
+                workoutIds: []
+            };
+            iteration.days.push(day);
+        } else {
+            day.content = content;
+            day.needsReview = false;
+        }
+        textarea.dataset.longTermDayId = String(savedDay.id);
+        textarea.closest(".long-term-plan-day-card")?.classList.remove("needs-review");
+        if (String(activeLongTermIterationId) === String(iteration.id)) {
+            longTermPlanStatus.textContent = "";
+        }
+    } catch (error) {
+        console.error("Błąd zapisu dnia planu długoterminowego:", error);
+        longTermPlanStatus.textContent = "Nie udało się zapisać dnia planu.";
+    }
+}
+
+async function updateLongTermPlanStructure(iteration, updates) {
+    const { error } = await supabaseClient
+        .from("long_term_plan_iterations")
+        .update(updates)
+        .eq("id", iteration.id);
+    if (error) throw error;
+}
+
+async function createLongTermPlanIteration() {
+    const plan = longTermPlans.find(item => String(item.id) === String(activeLongTermPlanId));
+    const sourceIteration = plan
+        ? getSelectedLongTermPlanIteration(plan)
+        : null;
+    if (!plan || !sourceIteration || sourceIteration.iterationNumber === 0) return;
+    const iterationNumber = getLongTermPlanIterations(plan).reduce(
+        (maximum, item) => Math.max(maximum, item.iterationNumber),
+        0
+    ) + 1;
+    const button = document.querySelector("#createLongTermPlanIterationButton");
+    button.disabled = true;
+    longTermPlanStatus.textContent = "";
+    let newIterationId = null;
+    try {
+        const { data: savedIteration, error: iterationError } = await supabaseClient
+            .from("long_term_plan_iterations")
+            .insert({
+                plan_id: plan.id,
+                iteration_number: iterationNumber,
+                weeks: sourceIteration.weeks,
+                days_per_week: sourceIteration.daysPerWeek,
+                column_names: sourceIteration.columnNames
+            })
+            .select()
+            .single();
+        if (iterationError) throw iterationError;
+        newIterationId = savedIteration.id;
+
+        const sourceDays = new Map(sourceIteration.days.map(day =>
+            [`${day.weekIndex}:${day.dayIndex}`, day]
+        ));
+        const dayRows = [];
+        for (let weekIndex = 0; weekIndex < sourceIteration.weeks; weekIndex++) {
+            for (let dayIndex = 0; dayIndex < sourceIteration.daysPerWeek; dayIndex++) {
+                const sourceDay = sourceDays.get(`${weekIndex}:${dayIndex}`);
+                const content = sourceDay?.content || "";
+                dayRows.push({
+                    plan_id: plan.id,
+                    iteration_id: savedIteration.id,
+                    week_index: weekIndex,
+                    day_index: dayIndex,
+                    content,
+                    needs_review: Boolean(content.trim())
+                });
+            }
+        }
+        const savedDays = await insertLongTermPlanDays(dayRows);
+        const newIteration = {
+            id: savedIteration.id,
+            iterationNumber,
+            weeks: savedIteration.weeks,
+            daysPerWeek: savedIteration.days_per_week,
+            columnNames: [...sourceIteration.columnNames],
+            days: savedDays.map(day => ({
+                id: day.id,
+                weekIndex: day.week_index,
+                dayIndex: day.day_index,
+                content: day.content || "",
+                needsReview: day.needs_review,
+                workoutId: null,
+                workoutIds: []
+            }))
+        };
+        plan.iterations.push(newIteration);
+        activeLongTermIterationId = newIteration.id;
+        renderLongTermPlanGrid();
+        longTermPlanStatus.textContent = `Utworzono iterację ${iterationNumber}. Zapisane teksty są wyszarzone do czasu ich przejrzenia.`;
+    } catch (error) {
+        console.error("Błąd tworzenia iteracji planu:", error);
+        if (newIterationId !== null) {
+            const { error: cleanupError } = await supabaseClient
+                .from("long_term_plan_iterations")
+                .delete()
+                .eq("id", newIterationId);
+            if (cleanupError) {
+                console.error("Nie udało się wycofać niekompletnej iteracji:", cleanupError);
+            }
+        }
+        longTermPlanStatus.textContent = "Nie udało się utworzyć iteracji.";
+    } finally {
+        button.disabled = false;
+    }
+}
+
+async function addLongTermPlanWeek() {
+    const plan = longTermPlans.find(item => String(item.id) === String(activeLongTermPlanId));
+    const iteration = plan ? getSelectedLongTermPlanIteration(plan) : null;
+    if (!plan || !iteration) return;
+    const weekIndex = iteration.weeks;
+    const rows = Array.from({ length: iteration.daysPerWeek }, (_, dayIndex) => ({
+        plan_id: plan.id,
+        iteration_id: iteration.id,
+        week_index: weekIndex,
+        day_index: dayIndex,
+        content: "",
+        needs_review: false
+    }));
+    try {
+        const savedRows = await insertLongTermPlanDays(rows);
+        await updateLongTermPlanStructure(iteration, {
+            weeks: weekIndex + 1,
+            column_names: iteration.columnNames
+        });
+        iteration.weeks = weekIndex + 1;
+        iteration.days.push(...savedRows.map(day => ({
+            id: day.id,
+            weekIndex: day.week_index,
+            dayIndex: day.day_index,
+            content: "",
+            needsReview: false,
+            workoutId: null,
+            workoutIds: []
+        })));
+        renderLongTermPlanGrid();
+        longTermPlanStatus.textContent = "Dodano tydzień.";
+    } catch (error) {
+        console.error("Błąd dodawania tygodnia:", error);
+        const { error: cleanupError } = await supabaseClient
+            .from("long_term_plan_days")
+            .delete()
+            .eq("iteration_id", iteration.id)
+            .eq("week_index", weekIndex);
+        if (cleanupError) {
+            console.error("Nie udało się wycofać niekompletnego tygodnia:", cleanupError);
+        }
+        longTermPlanStatus.textContent = "Nie udało się dodać tygodnia.";
+    }
+}
+
+async function removeLongTermPlanWeek() {
+    const plan = longTermPlans.find(item => String(item.id) === String(activeLongTermPlanId));
+    const iteration = plan ? getSelectedLongTermPlanIteration(plan) : null;
+    if (!plan || !iteration || iteration.weeks <= 1) return;
+    if (!confirm(`Czy usunąć ostatni tydzień (${iteration.weeks})?`)) return;
+    const removedWeekIndex = iteration.weeks - 1;
+    try {
+        const { error: deleteError } = await supabaseClient
+            .from("long_term_plan_days")
+            .delete()
+            .eq("iteration_id", iteration.id)
+            .eq("week_index", removedWeekIndex);
+        if (deleteError) throw deleteError;
+        await updateLongTermPlanStructure(iteration, {
+            weeks: removedWeekIndex,
+            column_names: iteration.columnNames
+        });
+        iteration.weeks = removedWeekIndex;
+        iteration.days = iteration.days.filter(day => day.weekIndex !== removedWeekIndex);
+        renderLongTermPlanGrid();
+        longTermPlanStatus.textContent = "Usunięto ostatni tydzień.";
+    } catch (error) {
+        console.error("Błąd usuwania tygodnia:", error);
+        longTermPlanStatus.textContent = "Nie udało się usunąć tygodnia.";
+    }
+}
+
+async function addLongTermPlanColumn() {
+    const plan = longTermPlans.find(item => String(item.id) === String(activeLongTermPlanId));
+    const iteration = plan ? getSelectedLongTermPlanIteration(plan) : null;
+    if (!plan || !iteration) return;
+    const dayIndex = iteration.daysPerWeek;
+    const rows = Array.from({ length: iteration.weeks }, (_, weekIndex) => ({
+        plan_id: plan.id,
+        iteration_id: iteration.id,
+        week_index: weekIndex,
+        day_index: dayIndex,
+        content: "",
+        needs_review: false
+    }));
+    const columnNames = [...iteration.columnNames, `Dzień ${dayIndex + 1}`];
+    try {
+        const savedRows = await insertLongTermPlanDays(rows);
+        await updateLongTermPlanStructure(iteration, {
+            days_per_week: dayIndex + 1,
+            column_names: columnNames
+        });
+        iteration.daysPerWeek = dayIndex + 1;
+        iteration.columnNames = columnNames;
+        iteration.days.push(...savedRows.map(day => ({
+            id: day.id,
+            weekIndex: day.week_index,
+            dayIndex: day.day_index,
+            content: "",
+            needsReview: false,
+            workoutId: null
+        })));
+        renderLongTermPlanGrid();
+        longTermPlanStatus.textContent = "Dodano kolumnę.";
+    } catch (error) {
+        console.error("Błąd dodawania kolumny:", error);
+        const { error: cleanupError } = await supabaseClient
+            .from("long_term_plan_days")
+            .delete()
+            .eq("iteration_id", iteration.id)
+            .eq("day_index", dayIndex);
+        if (cleanupError) {
+            console.error("Nie udało się wycofać niekompletnej kolumny:", cleanupError);
+        }
+        longTermPlanStatus.textContent = "Nie udało się dodać kolumny.";
+    }
+}
+
+async function removeLongTermPlanColumn() {
+    const plan = longTermPlans.find(item => String(item.id) === String(activeLongTermPlanId));
+    const iteration = plan ? getSelectedLongTermPlanIteration(plan) : null;
+    if (!plan || !iteration || iteration.daysPerWeek <= 1) return;
+    const removedDayIndex = iteration.daysPerWeek - 1;
+    const removedName = iteration.columnNames[removedDayIndex] || `Dzień ${removedDayIndex + 1}`;
+    if (!confirm(`Czy usunąć kolumnę „${removedName}”?`)) return;
+    const columnNames = iteration.columnNames.slice(0, removedDayIndex);
+    try {
+        const { error: deleteError } = await supabaseClient
+            .from("long_term_plan_days")
+            .delete()
+            .eq("iteration_id", iteration.id)
+            .eq("day_index", removedDayIndex);
+        if (deleteError) throw deleteError;
+        await updateLongTermPlanStructure(iteration, {
+            days_per_week: removedDayIndex,
+            column_names: columnNames
+        });
+        iteration.daysPerWeek = removedDayIndex;
+        iteration.columnNames = columnNames;
+        iteration.days = iteration.days.filter(day => day.dayIndex !== removedDayIndex);
+        renderLongTermPlanGrid();
+        longTermPlanStatus.textContent = "Usunięto ostatnią kolumnę.";
+    } catch (error) {
+        console.error("Błąd usuwania kolumny:", error);
+        longTermPlanStatus.textContent = "Nie udało się usunąć kolumny.";
+    }
+}
+
+async function saveLongTermPlanColumnName(input) {
+    const iterationId = input.dataset.iterationId;
+    const plan = longTermPlans.find(item =>
+        item.iterations.some(iteration => String(iteration.id) === String(iterationId))
+    );
+    if (!plan) return;
+    const iteration = plan.iterations.find(item =>
+        String(item.id) === String(iterationId)
+    );
+    if (!iteration) return;
+    const index = Number(input.dataset.columnIndex);
+    const name = input.value.trim() || `Dzień ${index + 1}`;
+    iteration.columnNames[index] = name;
+    try {
+        await updateLongTermPlanStructure(iteration, { column_names: iteration.columnNames });
+        if (String(activeLongTermIterationId) === String(iteration.id)) {
+            longTermPlanStatus.textContent = "";
+        }
+    } catch (error) {
+        console.error("Błąd zmiany nazwy kolumny:", error);
+        longTermPlanStatus.textContent = "Nie udało się zapisać nazwy kolumny.";
+    }
+}
+
+function getActiveWorkoutLongTermPins(workoutId) {
+    const pins = [];
+    longTermPlans.forEach(plan => {
+        plan.iterations.forEach(iteration => {
+            iteration.days.forEach(day => {
+                const workoutIds = day.workoutIds ||
+                    (day.workoutId ? [day.workoutId] : []);
+                if (workoutIds.some(id => String(id) === String(workoutId))) {
+                    pins.push({
+                        plan,
+                        iteration,
+                        day,
+                        pinId: `${plan.id}-${iteration.id}-${day.id}`
+                    });
+                }
+            });
+        });
+    });
+    return pins.sort((a, b) =>
+        a.plan.name.localeCompare(b.plan.name, "pl") ||
+        a.iteration.iterationNumber - b.iteration.iterationNumber ||
+        a.day.weekIndex - b.day.weekIndex ||
+        a.day.dayIndex - b.day.dayIndex ||
+        0
+    );
+}
+
+function renderActiveWorkoutLongTermPins(workout) {
+    if (!activeWorkoutLongTermPins) return;
+    const pins = getActiveWorkoutLongTermPins(workout.id);
+    activeWorkoutLongTermPins.innerHTML = pins.length
+        ? `
+            <h3>Przypięte plany długoterminowe</h3>
+            <div class="active-workout-long-term-pin-list">
+                ${pins.map(({ plan, iteration, day }) => `
+                    <article class="active-workout-long-term-pin" data-pin-plan-id="${escapeHtml(String(plan.id))}" data-pin-day-id="${escapeHtml(String(day.id))}">
+                        <div>
+                            <span class="active-workout-long-term-pin-label">
+                                ${escapeHtml(plan.name)} · Iteracja ${iteration.iterationNumber}, tydzień ${day.weekIndex + 1}, ${escapeHtml(iteration.columnNames[day.dayIndex] || `Dzień ${day.dayIndex + 1}`)}
+                            </span>
+                            <p>${escapeHtml(day.content || "Brak tekstu dnia.")}</p>
+                        </div>
+                        <button type="button" class="button button-secondary active-workout-long-term-pin-remove" data-unpin-day-id="${escapeHtml(String(day.id))}">
+                            Odepnij
+                        </button>
+                    </article>
+                `).join("")}
+            </div>
+        `
+        : "";
+}
+
+async function unpinWorkoutFromLongTermDay(dayId) {
+    if (!confirm("Czy odpiąć ten trening od przypiętego dnia planu?")) return;
+    try {
+        const { error } = await supabaseClient
+            .from("long_term_plan_workout_pins")
+            .delete()
+            .eq("day_id", dayId)
+            .eq("workout_id", activeWorkoutId);
+        if (error) throw error;
+        longTermPlans.forEach(plan => {
+            const day = plan.iterations
+                .flatMap(iteration => iteration.days)
+                .find(item => String(item.id) === String(dayId));
+            if (!day) return;
+            day.workoutIds = (day.workoutIds || []).filter(
+                id => String(id) !== String(activeWorkoutId)
+            );
+            if (String(day.workoutId) === String(activeWorkoutId)) {
+                day.workoutId = day.workoutIds[0] || null;
+            }
+        });
+        renderActiveWorkoutLongTermPins(
+            workouts.find(workout => String(workout.id) === String(activeWorkoutId))
+        );
+        if (!longTermTrainingPlanSection.classList.contains("hidden")) {
+            renderLongTermPlanGrid();
+        }
+    } catch (error) {
+        console.error("Błąd odpinania treningu:", error);
+        alert("Nie udało się odpiąć treningu.");
+    }
+}
+
+function openPinWorkoutToLongTermPlanDialog() {
+    const workout = workouts.find(item => String(item.id) === String(activeWorkoutId));
+    if (!workout) return;
+    pinWorkoutPlanName.textContent = `Trening: ${workout.name}`;
+    pinWorkoutPlanSelect.innerHTML = longTermPlans.length
+        ? `<option value="">Wybierz plan</option>${longTermPlans.map(plan =>
+            `<option value="${escapeHtml(String(plan.id))}">${escapeHtml(plan.name)}</option>`
+        ).join("")}`
+        : `<option value="">Brak planów długoterminowych</option>`;
+    pinWorkoutPlanSelect.disabled = longTermPlans.length === 0;
+    pinWorkoutIterationSelect.innerHTML = `<option value="">Najpierw wybierz plan</option>`;
+    pinWorkoutIterationSelect.disabled = true;
+    pinWorkoutDaySelect.innerHTML = `<option value="">Najpierw wybierz iterację</option>`;
+    pinWorkoutDaySelect.disabled = true;
+    document.querySelector("#confirmPinWorkoutToLongTermPlanButton").disabled = longTermPlans.length === 0;
+    pinWorkoutToLongTermPlanStatus.textContent = "";
+    pinWorkoutToLongTermPlanDialog.showModal();
+}
+
+function renderPinWorkoutIterationOptions() {
+    const plan = longTermPlans.find(item =>
+        String(item.id) === String(pinWorkoutPlanSelect.value)
+    );
+    const iterations = plan
+        ? getLongTermPlanIterations(plan).filter(iteration =>
+            iteration.iterationNumber > 0
+        )
+        : [];
+    if (!iterations.length) {
+        pinWorkoutIterationSelect.innerHTML = `<option value="">Brak iteracji do przypięcia</option>`;
+        pinWorkoutIterationSelect.disabled = true;
+        pinWorkoutDaySelect.innerHTML = `<option value="">Brak dostępnych pól</option>`;
+        pinWorkoutDaySelect.disabled = true;
+        return;
+    }
+
+    const latestIteration = iterations[iterations.length - 1];
+    pinWorkoutIterationSelect.innerHTML = iterations.map(iteration => `
+        <option value="${escapeHtml(String(iteration.id))}">
+            Iteracja ${iteration.iterationNumber}${iteration.id === latestIteration.id ? " (aktualna)" : ""}
+        </option>
+    `).join("");
+    pinWorkoutIterationSelect.value = String(latestIteration.id);
+    pinWorkoutIterationSelect.disabled = false;
+    renderPinWorkoutDayOptions();
+}
+
+function renderPinWorkoutDayOptions() {
+    const plan = longTermPlans.find(item =>
+        String(item.id) === String(pinWorkoutPlanSelect.value)
+    );
+    const iteration = plan?.iterations.find(item =>
+        String(item.id) === String(pinWorkoutIterationSelect.value)
+    );
+    if (!iteration || iteration.iterationNumber === 0) {
+        pinWorkoutDaySelect.innerHTML = `<option value="">Wybierz iterację</option>`;
+        pinWorkoutDaySelect.disabled = true;
+        return;
+    }
+
+    const workoutsById = new Map(workouts.map(workout =>
+        [String(workout.id), workout]
+    ));
+    const options = [`<option value="">Najbliższe wolne pole</option>`];
+    for (let weekIndex = 0; weekIndex < iteration.weeks; weekIndex++) {
+        for (let dayIndex = 0; dayIndex < iteration.daysPerWeek; dayIndex++) {
+            const day = iteration.days.find(item =>
+                item.weekIndex === weekIndex && item.dayIndex === dayIndex
+            );
+            const workoutIds = day?.workoutIds ||
+                (day?.workoutId ? [day.workoutId] : []);
+            const pinnedWorkouts = workoutIds
+                .map(id => workoutsById.get(String(id)))
+                .filter(Boolean);
+            const isOccupied = workoutIds.length > 0;
+            const columnName = iteration.columnNames[dayIndex] || `Dzień ${dayIndex + 1}`;
+            const content = (day?.content || "").replace(/\s+/g, " ").trim();
+            const preview = content
+                ? ` — ${content.slice(0, 70)}${content.length > 70 ? "…" : ""}`
+                : " — puste";
+            const occupiedBy = isOccupied
+                ? ` — zajęte: ${pinnedWorkouts.length
+                    ? pinnedWorkouts.map(workout => workout.name).join(", ")
+                    : "inny trening"}`
+                : preview;
+            options.push(`
+                <option
+                    value="${weekIndex}:${dayIndex}"
+                    ${isOccupied ? "disabled" : ""}
+                >Tydzień ${weekIndex + 1} · ${escapeHtml(columnName)}${escapeHtml(occupiedBy)}</option>
+            `);
+        }
+    }
+    pinWorkoutDaySelect.innerHTML = options.join("");
+    pinWorkoutDaySelect.disabled = false;
+}
+
+async function pinWorkoutToSelectedDay(event) {
+    event.preventDefault();
+    const plan = longTermPlans.find(item => String(item.id) === String(pinWorkoutPlanSelect.value));
+    if (!plan) return;
+    const alreadyPinned = plan.iterations.some(iteration =>
+        iteration.days.some(day => {
+            const workoutIds = day.workoutIds ||
+                (day.workoutId ? [day.workoutId] : []);
+            return workoutIds.some(id => String(id) === String(activeWorkoutId));
+        })
+    );
+    if (alreadyPinned) {
+        pinWorkoutToLongTermPlanStatus.textContent =
+            "Ten trening jest już przypięty do tego planu.";
+        return;
+    }
+
+    const iteration = plan.iterations.find(item =>
+        String(item.id) === String(pinWorkoutIterationSelect.value)
+    );
+    if (!iteration || iteration.iterationNumber === 0) {
+        pinWorkoutToLongTermPlanStatus.textContent = "Wybierz iterację do przypięcia.";
+        return;
+    }
+
+    let targetDay = null;
+    if (pinWorkoutDaySelect.value) {
+        const [weekIndex, dayIndex] = pinWorkoutDaySelect.value.split(":").map(Number);
+        if (!Number.isInteger(weekIndex) || !Number.isInteger(dayIndex) ||
+            weekIndex < 0 || weekIndex >= iteration.weeks ||
+            dayIndex < 0 || dayIndex >= iteration.daysPerWeek) {
+            pinWorkoutToLongTermPlanStatus.textContent = "Wybierz prawidłowe pole planu.";
+            return;
+        }
+        const day = iteration.days.find(item =>
+            item.weekIndex === weekIndex && item.dayIndex === dayIndex
+        );
+        const pinnedWorkoutIds = day?.workoutIds ||
+            (day?.workoutId ? [day.workoutId] : []);
+        if (pinnedWorkoutIds.length) {
+            pinWorkoutToLongTermPlanStatus.textContent =
+                "To pole zostało już przypięte do treningu. Wybierz inne.";
+            renderPinWorkoutDayOptions();
+            return;
+        }
+        targetDay = { weekIndex, dayIndex, day };
+    } else {
+        for (let weekIndex = 0; weekIndex < iteration.weeks && !targetDay; weekIndex++) {
+            for (let dayIndex = 0; dayIndex < iteration.daysPerWeek; dayIndex++) {
+                const day = iteration.days.find(item =>
+                    item.weekIndex === weekIndex && item.dayIndex === dayIndex
+                );
+                const pinnedWorkoutIds = day?.workoutIds ||
+                    (day?.workoutId ? [day.workoutId] : []);
+                if (!pinnedWorkoutIds.length) {
+                    targetDay = { weekIndex, dayIndex, day };
+                    break;
+                }
+            }
+        }
+    }
+    if (!targetDay) {
+        pinWorkoutToLongTermPlanStatus.textContent =
+            "Wszystkie pola tej iteracji są już przypięte. Wybierz inną iterację.";
+        return;
+    }
+    const button = document.querySelector("#confirmPinWorkoutToLongTermPlanButton");
+    button.disabled = true;
+    pinWorkoutToLongTermPlanStatus.textContent = "";
+    try {
+        let savedDay;
+        if (targetDay.day?.id) {
+            savedDay = targetDay.day;
+        } else {
+            const { data, error } = await supabaseClient
+                .from("long_term_plan_days")
+                .insert({
+                    plan_id: plan.id,
+                    iteration_id: iteration.id,
+                    week_index: targetDay.weekIndex,
+                    day_index: targetDay.dayIndex,
+                    content: ""
+                })
+                .select()
+                .single();
+            if (error) throw error;
+            savedDay = data;
+        }
+        const { error: pinError } = await supabaseClient
+            .from("long_term_plan_workout_pins")
+            .insert({
+                day_id: savedDay.id,
+                workout_id: activeWorkoutId,
+                pinned_at: new Date().toISOString()
+            });
+        if (pinError) throw pinError;
+        const day = targetDay.day || {
+            id: savedDay.id,
+            weekIndex: targetDay.weekIndex,
+            dayIndex: targetDay.dayIndex,
+            content: "",
+            workoutId: null,
+            workoutIds: []
+        };
+        day.id = savedDay.id;
+        day.workoutId = activeWorkoutId;
+        day.workoutIds = [
+            ...(day.workoutIds || []).filter(id => String(id) !== String(activeWorkoutId)),
+            activeWorkoutId
+        ];
+        day.needsReview = false;
+        if (!iteration.days.includes(day)) iteration.days.push(day);
+        renderActiveWorkoutLongTermPins(
+            workouts.find(workout => String(workout.id) === String(activeWorkoutId))
+        );
+        pinWorkoutToLongTermPlanDialog.close();
+        pinWorkoutToLongTermPlanStatus.textContent =
+            `Trening przypięto do dnia ${targetDay.weekIndex + 1}.${targetDay.dayIndex + 1}.`;
+    } catch (error) {
+        console.error("Błąd przypięcia treningu do planu:", error);
+        pinWorkoutToLongTermPlanStatus.textContent = "Nie udało się przypiąć treningu.";
+    } finally {
+        button.disabled = false;
+    }
+}
+
 function openTrainingPlan(workoutId = null, exerciseId = null) {
     historyView.classList.add("hidden");
     activeWorkoutView.classList.add("hidden");
@@ -6601,6 +7735,7 @@ function openTrainingPlan(workoutId = null, exerciseId = null) {
     trainingPlanWorkoutDetailView.classList.add("hidden");
     trainingPlanWorkoutListView.classList.remove("hidden");
     renderTrainingPlanWorkoutList();
+    showUnitTrainingPlanTab();
     if (workoutId !== null) {
         const workout = workouts.find(item =>
             String(item.id) === String(workoutId)
@@ -6621,6 +7756,150 @@ function openTrainingPlan(workoutId = null, exerciseId = null) {
 trainingPlanViewButton.addEventListener("click", () => {
     openTrainingPlan();
 });
+
+unitTrainingPlanTab.addEventListener("click", showUnitTrainingPlanTab);
+longTermTrainingPlanTab.addEventListener("click", showLongTermTrainingPlanTab);
+
+document.querySelector("#createLongTermPlanButton").addEventListener("click", () => {
+    createLongTermPlanStatus.textContent = "";
+    longTermPlanName.value = "";
+    longTermPlanWeeks.value = "4";
+    longTermPlanDays.value = "4";
+    createLongTermPlanDialog.showModal();
+});
+
+document.querySelector("#cancelCreateLongTermPlanButton").addEventListener("click", () => {
+    createLongTermPlanDialog.close();
+});
+
+createLongTermPlanForm.addEventListener("submit", createLongTermPlan);
+
+document.querySelector("#backToLongTermPlansButton").addEventListener("click", renderLongTermPlanList);
+document.querySelector("#renameLongTermPlanButton").addEventListener("click", openRenameLongTermPlanDialog);
+document.querySelector("#createLongTermPlanIterationButton").addEventListener("click", createLongTermPlanIteration);
+longTermPlanIterationSelect.addEventListener("change", () => {
+    activeLongTermIterationId = longTermPlanIterationSelect.value;
+    renderLongTermPlanGrid();
+});
+document.querySelector("#cancelRenameLongTermPlanButton").addEventListener("click", () => {
+    renameLongTermPlanDialog.close();
+});
+renameLongTermPlanForm.addEventListener("submit", renameLongTermPlan);
+
+longTermPlanList.addEventListener("click", async event => {
+    const deleteButton = event.target.closest("[data-delete-long-term-plan]");
+    if (deleteButton && longTermPlanList.contains(deleteButton)) {
+        const plan = longTermPlans.find(item =>
+            String(item.id) === String(deleteButton.dataset.deleteLongTermPlan)
+        );
+        if (!plan) return;
+        if (!confirm(`Czy usunąć plan „${plan.name}” wraz ze wszystkimi iteracjami i przypięciami?`)) {
+            return;
+        }
+
+        deleteButton.disabled = true;
+        longTermPlanStatus.textContent = "";
+        try {
+            const { error } = await supabaseClient
+                .from("long_term_plans")
+                .delete()
+                .eq("id", plan.id);
+            if (error) throw error;
+            longTermPlans = longTermPlans.filter(item =>
+                String(item.id) !== String(plan.id)
+            );
+            renderLongTermPlanList();
+            longTermPlanStatus.textContent = `Usunięto plan „${plan.name}”.`;
+        } catch (error) {
+            console.error("Błąd usuwania planu długoterminowego:", error);
+            longTermPlanStatus.textContent = "Nie udało się usunąć planu.";
+            deleteButton.disabled = false;
+        }
+        return;
+    }
+
+    const card = event.target.closest("[data-open-long-term-plan]");
+    if (!card || !longTermPlanList.contains(card)) return;
+    openLongTermPlan(card.dataset.openLongTermPlan);
+});
+
+const longTermDaySaveTimers = new Map();
+longTermPlanGrid.addEventListener("input", event => {
+    const columnNameInput = event.target.closest("[data-column-index]");
+    if (columnNameInput && longTermPlanGrid.contains(columnNameInput)) {
+        const iterationId = columnNameInput.dataset.iterationId;
+        const ownerPlan = longTermPlans.find(plan =>
+            plan.iterations.some(iteration => String(iteration.id) === String(iterationId))
+        );
+        const iteration = ownerPlan?.iterations.find(item =>
+            String(item.id) === String(iterationId)
+        );
+        if (iteration) {
+            const columnIndex = Number(columnNameInput.dataset.columnIndex);
+            iteration.columnNames[columnIndex] =
+                columnNameInput.value.trim() || `Dzień ${columnIndex + 1}`;
+        }
+        clearTimeout(longTermDaySaveTimers.get(columnNameInput));
+        longTermDaySaveTimers.set(columnNameInput, setTimeout(() => {
+            longTermDaySaveTimers.delete(columnNameInput);
+            saveLongTermPlanColumnName(columnNameInput);
+        }, 400));
+        return;
+    }
+    const textarea = event.target.closest("[data-long-term-week]");
+    if (!textarea || !longTermPlanGrid.contains(textarea)) return;
+    const iterationId = textarea.dataset.iterationId;
+    const ownerPlan = longTermPlans.find(plan =>
+        plan.iterations.some(iteration => String(iteration.id) === String(iterationId))
+    );
+    const iteration = ownerPlan?.iterations.find(item =>
+        String(item.id) === String(iterationId)
+    );
+    const day = iteration?.days.find(item =>
+        item.weekIndex === Number(textarea.dataset.longTermWeek) &&
+        item.dayIndex === Number(textarea.dataset.longTermDay)
+    );
+    if (day) day.content = textarea.value;
+    clearTimeout(longTermDaySaveTimers.get(textarea));
+    longTermDaySaveTimers.set(textarea, setTimeout(() => {
+        longTermDaySaveTimers.delete(textarea);
+        saveLongTermPlanDay(textarea);
+    }, 400));
+});
+
+longTermPlanGrid.addEventListener("click", event => {
+    const button = event.target.closest("[data-open-pinned-workout]");
+    if (!button || !longTermPlanGrid.contains(button)) return;
+    const workout = workouts.find(item =>
+        String(item.id) === String(button.dataset.openPinnedWorkout)
+    );
+    if (workout) openWorkout(workout.id);
+});
+
+document.querySelector("#pinWorkoutToLongTermPlanButton").addEventListener("click", openPinWorkoutToLongTermPlanDialog);
+document.querySelector("#cancelPinWorkoutToLongTermPlanButton").addEventListener("click", () => {
+    pinWorkoutToLongTermPlanDialog.close();
+});
+pinWorkoutPlanSelect.addEventListener("change", () => {
+    pinWorkoutToLongTermPlanStatus.textContent = "";
+    renderPinWorkoutIterationOptions();
+});
+pinWorkoutIterationSelect.addEventListener("change", () => {
+    pinWorkoutToLongTermPlanStatus.textContent = "";
+    renderPinWorkoutDayOptions();
+});
+pinWorkoutToLongTermPlanForm.addEventListener("submit", pinWorkoutToSelectedDay);
+
+activeWorkoutLongTermPins.addEventListener("click", event => {
+    const button = event.target.closest("[data-unpin-day-id]");
+    if (!button || !activeWorkoutLongTermPins.contains(button)) return;
+    unpinWorkoutFromLongTermDay(button.dataset.unpinDayId);
+});
+
+document.querySelector("#addLongTermPlanWeekButton").addEventListener("click", addLongTermPlanWeek);
+document.querySelector("#removeLongTermPlanWeekButton").addEventListener("click", removeLongTermPlanWeek);
+document.querySelector("#addLongTermPlanColumnButton").addEventListener("click", addLongTermPlanColumn);
+document.querySelector("#removeLongTermPlanColumnButton").addEventListener("click", removeLongTermPlanColumn);
 
 addTrainingPlanWorkoutButton.addEventListener("click", openNewWorkoutDialog);
 
@@ -7247,6 +8526,17 @@ async function loadDataFromSupabase() {
     return dataLoadPromise;
 }
 
+async function fetchAllLongTermPlanRows(queryPage) {
+    const pageSize = 500;
+    const rows = [];
+    for (let from = 0; ; from += pageSize) {
+        const { data, error } = await queryPage(from, from + pageSize - 1);
+        if (error) throw error;
+        rows.push(...(data || []));
+        if (!data || data.length < pageSize) return rows;
+    }
+}
+
 async function fetchDataFromSupabase() {
 
     const {
@@ -7429,6 +8719,120 @@ async function fetchDataFromSupabase() {
         );
 
         return;
+    }
+
+    const {
+        data: longTermPlanData,
+        error: longTermPlanError
+    } = await supabaseClient
+        .from("long_term_plans")
+        .select("*")
+        .order("created_at", { ascending: false });
+
+    let longTermPlanIterationData = [];
+    let longTermPlanDayData = [];
+    let longTermPlanPinData = [];
+    let longTermPlanDataLoaded = !longTermPlanError;
+    if (longTermPlanError) {
+        if (!["42P01", "PGRST205"].includes(longTermPlanError.code)) {
+            console.error("Błąd pobierania planów długoterminowych:", longTermPlanError);
+        }
+        longTermPlans = [];
+    } else {
+        try {
+            const planIds = (longTermPlanData || []).map(plan => plan.id);
+            const planIdBatchSize = 500;
+            for (let offset = 0; offset < planIds.length; offset += planIdBatchSize) {
+                const planIdBatch = planIds.slice(offset, offset + planIdBatchSize);
+                const iterations = await fetchAllLongTermPlanRows((from, to) =>
+                    supabaseClient
+                        .from("long_term_plan_iterations")
+                        .select("*")
+                        .in("plan_id", planIdBatch)
+                        .order("iteration_number")
+                        .range(from, to)
+                );
+                longTermPlanIterationData.push(...iterations);
+            }
+            const iterationIds = longTermPlanIterationData.map(iteration => iteration.id);
+            const iterationIdBatchSize = 500;
+            for (let offset = 0; offset < iterationIds.length; offset += iterationIdBatchSize) {
+                const iterationIdBatch = iterationIds.slice(offset, offset + iterationIdBatchSize);
+                const days = await fetchAllLongTermPlanRows((from, to) =>
+                    supabaseClient
+                        .from("long_term_plan_days")
+                        .select("*")
+                        .in("iteration_id", iterationIdBatch)
+                        .order("iteration_id")
+                        .order("week_index")
+                        .order("day_index")
+                        .range(from, to)
+                );
+                longTermPlanDayData.push(...days);
+            }
+
+            const dayIds = longTermPlanDayData.map(day => day.id);
+            const dayIdBatchSize = 500;
+            for (let offset = 0; offset < dayIds.length; offset += dayIdBatchSize) {
+                const dayIdBatch = dayIds.slice(offset, offset + dayIdBatchSize);
+                const pinRows = await fetchAllLongTermPlanRows((from, to) =>
+                    supabaseClient
+                        .from("long_term_plan_workout_pins")
+                        .select("*")
+                        .in("day_id", dayIdBatch)
+                        .order("id")
+                        .range(from, to)
+                );
+                longTermPlanPinData.push(...pinRows);
+            }
+        } catch (error) {
+            console.error("Błąd pobierania iteracji planów długoterminowych:", error);
+            longTermPlanStatus.textContent = "Nie udało się pobrać iteracji. Sprawdź migrację Supabase i spróbuj ponownie.";
+            longTermPlanDataLoaded = false;
+        }
+        const daysByIterationId = new Map();
+        longTermPlanDayData.forEach(day => {
+            if (!daysByIterationId.has(day.iteration_id)) {
+                daysByIterationId.set(day.iteration_id, []);
+            }
+            daysByIterationId.get(day.iteration_id).push(day);
+        });
+        const pinsByDayId = new Map();
+        longTermPlanPinData.forEach(pin => {
+            if (!pinsByDayId.has(pin.day_id)) {
+                pinsByDayId.set(pin.day_id, []);
+            }
+            pinsByDayId.get(pin.day_id).push(pin.workout_id);
+        });
+        longTermPlans = longTermPlanDataLoaded ? (longTermPlanData || []).map(plan => ({
+            id: plan.id,
+            name: plan.name,
+            notes: plan.notes || "",
+            iterations: longTermPlanIterationData
+                .filter(iteration => iteration.plan_id === plan.id)
+                .map(iteration => ({
+                    id: iteration.id,
+                    iterationNumber: iteration.iteration_number,
+                    weeks: iteration.weeks,
+                    daysPerWeek: iteration.days_per_week,
+                    columnNames: Array.isArray(iteration.column_names)
+                        ? iteration.column_names
+                        : Array.from(
+                            { length: iteration.days_per_week },
+                            (_, dayIndex) => `Dzień ${dayIndex + 1}`
+                        ),
+                    days: (daysByIterationId.get(iteration.id) || [])
+                        .map(day => ({
+                            id: day.id,
+                            weekIndex: day.week_index,
+                            dayIndex: day.day_index,
+                            content: day.content || "",
+                            needsReview: day.needs_review === true,
+                            workoutId: day.workout_id,
+                            workoutIds: pinsByDayId.get(day.id) || []
+                        }))
+                }))
+        })) : [];
     }
 
     const {
@@ -7762,6 +9166,10 @@ if (!trainingPlanView.classList.contains("hidden")) {
     } else {
         trainingPlanWorkoutListView.classList.remove("hidden");
         trainingPlanWorkoutDetailView.classList.add("hidden");
+    }
+    if (!longTermTrainingPlanSection.classList.contains("hidden")) {
+        if (activeLongTermPlanId !== null) renderLongTermPlanGrid();
+        else renderLongTermPlanList();
     }
 }
 

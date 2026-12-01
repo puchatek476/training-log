@@ -901,6 +901,17 @@ text-align: center;
 }
 
 @media (max-width: 600px) {
+    .dialog-grid {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .training-plan-mode-switch {
+        max-width: 100%;
+    }
+
+    .training-plan-mode-button {
+        flex: 1;
+    }
 .records-projection-lifts {
 grid-template-columns: 1fr;
 }
@@ -2064,6 +2075,16 @@ background: rgba(247, 120, 101, 0.04);
     border-top: 1px solid var(--border);
 }
 
+.long-term-plan-notes-section {
+    margin-top: 24px;
+}
+
+.long-term-plan-notes-input {
+    display: block;
+    margin-top: 8px;
+    box-sizing: border-box;
+}
+
 .workout-notes-preview {
     min-height: 1.5em;
     white-space: pre-wrap;
@@ -2113,6 +2134,299 @@ background: rgba(247, 120, 101, 0.04);
 .training-plan-section {
     min-width: 0;
     padding-bottom: 48px;
+}
+
+.training-plan-mode-switch {
+    display: inline-flex;
+    gap: 6px;
+    margin-top: 8px;
+    padding: 4px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    background: var(--surface);
+}
+
+.training-plan-mode-button {
+    border: 0;
+    border-radius: 7px;
+    background: transparent;
+    color: var(--muted);
+    padding: 8px 12px;
+    cursor: pointer;
+    font-weight: 700;
+}
+
+.training-plan-mode-button.active {
+    background: var(--accent);
+    color: #fff;
+}
+
+.long-term-plan-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap: 12px;
+}
+
+.long-term-plan-card {
+    display: grid;
+    align-content: start;
+    gap: 10px;
+    min-width: 0;
+    padding: 12px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: var(--surface);
+}
+
+.long-term-plan-card-open {
+    display: grid;
+    gap: 8px;
+    width: 100%;
+    min-height: 72px;
+    padding: 4px;
+    border: 0;
+    background: transparent;
+    color: var(--text);
+    text-align: left;
+    cursor: pointer;
+}
+
+.long-term-plan-card-open span {
+    color: var(--muted);
+    font-size: 13px;
+}
+
+.long-term-plan-delete-button {
+    justify-self: start;
+}
+
+.long-term-plan-detail-heading {
+    align-items: center;
+}
+
+.long-term-plan-controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin: 0 0 12px;
+}
+
+.long-term-plan-controls-group {
+    display: flex;
+    gap: 8px;
+}
+
+.long-term-plan-iteration-picker {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: var(--muted);
+    font-size: 13px;
+    font-weight: 700;
+}
+
+.long-term-plan-iteration-picker select {
+    min-width: 150px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: var(--surface);
+    color: var(--text);
+    padding: 9px 10px;
+}
+
+.long-term-plan-title {
+    flex: 1;
+    text-align: center;
+}
+
+.long-term-plan-title h2 {
+    margin: 0;
+}
+
+.long-term-plan-title .button {
+    margin-top: 8px;
+}
+
+.long-term-plan-grid {
+    display: grid;
+    grid-template-columns: 94px repeat(var(--long-term-plan-columns), minmax(145px, 1fr));
+    gap: 8px;
+    overflow-x: auto;
+    padding-bottom: 12px;
+}
+
+.long-term-plan-grid-corner,
+.long-term-plan-grid-header,
+.long-term-plan-week-header {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 42px;
+    font-size: 12px;
+    font-weight: 800;
+    color: var(--muted);
+}
+
+.long-term-plan-column-name {
+    width: 100%;
+    min-width: 0;
+    border: 1px solid transparent;
+    border-radius: 7px;
+    background: transparent;
+    color: var(--text);
+    text-align: center;
+    font-size: 12px;
+    font-weight: 800;
+    padding: 8px 6px;
+}
+
+.long-term-plan-column-name:hover,
+.long-term-plan-column-name:focus {
+    border-color: var(--border);
+    background: var(--surface);
+}
+
+.long-term-plan-week-header {
+    writing-mode: vertical-rl;
+    transform: rotate(180deg);
+    min-height: 120px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: var(--surface);
+}
+
+.long-term-plan-day-card {
+    display: grid;
+    grid-template-rows: minmax(90px, 1fr) minmax(70px, 1fr);
+    min-width: 0;
+    min-height: 180px;
+    overflow: hidden;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: var(--surface);
+}
+
+.long-term-plan-day-card.is-pinned {
+    border-color: var(--accent);
+}
+
+.long-term-plan-day-card.needs-review textarea,
+.long-term-plan-day-card.is-archived textarea,
+.long-term-plan-column-name[readonly] {
+    color: var(--muted);
+    background: rgba(130, 136, 150, 0.1);
+}
+
+.long-term-plan-day-card.needs-review,
+.long-term-plan-day-card.is-archived {
+    border-color: rgba(130, 136, 150, 0.35);
+}
+
+.long-term-plan-day {
+    width: 100%;
+    min-height: 0;
+    height: 100%;
+    box-sizing: border-box;
+    resize: none;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    color: var(--text);
+    padding: 10px;
+}
+
+.long-term-plan-day-workouts {
+    display: grid;
+    grid-auto-rows: minmax(40px, auto);
+    border-top: 1px solid var(--border);
+}
+
+.long-term-plan-open-workout {
+    width: 100%;
+    min-width: 0;
+    border: 0;
+    background: var(--plan-accent-soft);
+    color: var(--accent);
+    padding: 8px;
+    font: inherit;
+    font-size: 12px;
+    font-weight: 750;
+    overflow-wrap: anywhere;
+    cursor: pointer;
+}
+
+.long-term-plan-open-workout + .long-term-plan-open-workout {
+    border-top: 1px solid var(--border);
+}
+
+.long-term-plan-open-workout:disabled {
+    background: var(--surface);
+    color: var(--muted);
+    cursor: default;
+}
+
+.active-workout-long-term-pins {
+    display: grid;
+    gap: 10px;
+    margin: 18px 0;
+}
+
+.active-workout-long-term-pins:empty {
+    display: none;
+}
+
+.active-workout-long-term-pins h3 {
+    margin: 0;
+}
+
+.active-workout-long-term-pin-list {
+    display: grid;
+    gap: 8px;
+}
+
+.active-workout-long-term-pin {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: start;
+    gap: 12px;
+    padding: 12px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: var(--surface);
+}
+
+.active-workout-long-term-pin-label {
+    color: var(--accent);
+    font-size: 12px;
+    font-weight: 800;
+}
+
+.active-workout-long-term-pin p {
+    margin: 6px 0 0;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+.active-workout-long-term-pin-remove {
+    white-space: nowrap;
+}
+
+@media (max-width: 600px) {
+    .active-workout-long-term-pin {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .active-workout-long-term-pin-remove {
+        justify-self: start;
+    }
+}
+
+.dialog-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
 }
 
 .training-plan-mode-banner {
