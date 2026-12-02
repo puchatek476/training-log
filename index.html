@@ -489,6 +489,9 @@
                         <button id="renameLongTermPlanButton" type="button" class="button button-secondary">
                             Zmień nazwę
                         </button>
+                        <button id="manageLongTermPlanAccessoriesButton" type="button" class="button button-secondary">
+                            Akcesoria
+                        </button>
                     </div>
                 </div>
                 <div class="long-term-plan-controls">
@@ -1036,6 +1039,27 @@
         <div class="dialog-actions">
             <button type="button" id="cancelCreateLongTermPlanButton" class="button button-secondary">Anuluj</button>
             <button type="submit" id="confirmCreateLongTermPlanButton" class="button button-primary">Utwórz plan</button>
+        </div>
+    </form>
+</dialog>
+
+<dialog id="longTermPlanAccessoriesDialog" class="dialog">
+    <form id="longTermPlanAccessoriesForm">
+        <div class="dialog-heading">
+            <div>
+                <h2>Akcesoria planu</h2>
+                <p class="muted">Ta wspólna lista pojawi się w każdym polu oznaczonym jako akcesoryjne.</p>
+            </div>
+        </div>
+        <label class="form-field">
+            Ćwiczenie z katalogu
+            <select id="longTermPlanAccessoryExerciseSelect" required></select>
+        </label>
+        <div id="longTermPlanAccessoriesList" class="long-term-plan-accessories-list"></div>
+        <p id="longTermPlanAccessoriesStatus" class="training-plan-status-message" role="status"></p>
+        <div class="dialog-actions">
+            <button type="button" id="closeLongTermPlanAccessoriesDialogButton" class="button button-secondary">Gotowe</button>
+            <button type="submit" id="addLongTermPlanAccessoryButton" class="button button-primary">Dodaj ćwiczenie</button>
         </div>
     </form>
 </dialog>
