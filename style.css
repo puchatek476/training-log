@@ -1927,6 +1927,22 @@ background: rgba(247, 120, 101, 0.04);
     min-width: 0;
 }
 
+.active-header > .active-header-actions {
+    grid-column: 1 / -1;
+    justify-self: stretch;
+}
+
+.active-header-actions {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+}
+
+.active-header-actions .button {
+    padding: 10px 8px;
+    font-size: 12px;
+}
+
 
 .set-row {
     gap: 10px;
@@ -2935,8 +2951,14 @@ background: rgba(247, 120, 101, 0.04);
 }
 .active-header-actions {
     display: flex;
-    gap: 8px;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 10px;
     align-items: center;
+}
+
+.active-header-actions .button {
+    white-space: nowrap;
 }
 
 #editWorkoutDialog {

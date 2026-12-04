@@ -840,8 +840,10 @@
         id="pinWorkoutToLongTermPlanButton"
         class="button button-secondary hidden"
         type="button"
+        aria-label="Przypnij dzień z planu długoterminowego"
+        title="Przypnij dzień z planu długoterminowego"
     >
-        Przypnij dzień z planu
+        Przypnij
     </button>
 
     <button
@@ -1060,6 +1062,26 @@
         <div class="dialog-actions">
             <button type="button" id="closeLongTermPlanAccessoriesDialogButton" class="button button-secondary">Gotowe</button>
             <button type="submit" id="addLongTermPlanAccessoryButton" class="button button-primary">Dodaj ćwiczenie</button>
+        </div>
+    </form>
+</dialog>
+
+<dialog id="pinWorkoutToLongTermPlanDayDialog" class="dialog">
+    <form id="pinWorkoutToLongTermPlanDayForm">
+        <div class="dialog-heading">
+            <div>
+                <h2>Przypnij trening do pola</h2>
+                <p id="pinWorkoutToLongTermPlanDayLabel" class="muted"></p>
+            </div>
+        </div>
+        <label class="form-field">
+            Trening
+            <select id="longTermPlanDayWorkoutSelect" required></select>
+        </label>
+        <p id="pinWorkoutToLongTermPlanDayStatus" class="training-plan-status-message" role="status"></p>
+        <div class="dialog-actions">
+            <button type="button" id="cancelPinWorkoutToLongTermPlanDayButton" class="button button-secondary">Anuluj</button>
+            <button type="submit" id="confirmPinWorkoutToLongTermPlanDayButton" class="button button-primary">Przypnij</button>
         </div>
     </form>
 </dialog>
