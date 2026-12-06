@@ -129,6 +129,14 @@
 
                     <button
                         type="button"
+                        id="warmupViewButton"
+                        class="button button-secondary"
+                    >
+                        Rozgrzewka
+                    </button>
+
+                    <button
+                        type="button"
                         id="settingsViewButton"
                         class="button button-secondary"
                     >
@@ -398,6 +406,54 @@
 
 </section>
 
+<!-- ROZGRZEWKA -->
+
+<section id="warmupView" class="hidden">
+    <header class="topbar">
+        <div>
+            <p class="eyebrow">PRZED TRENINGIEM</p>
+            <h1>Rozgrzewka</h1>
+        </div>
+        <button id="backToHistoryFromWarmupButton" type="button" class="button button-secondary">
+            ← Historia
+        </button>
+    </header>
+
+    <main>
+        <section class="workouts-section warmup-section" aria-labelledby="warmupListTitle">
+            <div class="warmup-section-heading">
+                <div>
+                    <h2 id="warmupListTitle">Lista ćwiczeń</h2>
+                    <p class="muted">Zaznaczaj wykonane ćwiczenia. Lista i zaznaczenia są zapisane na Twoim koncie.</p>
+                </div>
+                <button id="resetWarmupListButton" type="button" class="button button-secondary">
+                    Reset listy
+                </button>
+            </div>
+
+            <form id="warmupExerciseForm" class="warmup-add-form">
+                <label class="form-field" for="warmupExerciseName">
+                    Nowe ćwiczenie rozgrzewkowe
+                    <input
+                        id="warmupExerciseName"
+                        type="text"
+                        maxlength="120"
+                        autocomplete="off"
+                        placeholder="np. Mobilizacja bioder"
+                        required
+                    >
+                </label>
+                <button id="addWarmupExerciseButton" type="submit" class="button button-primary">
+                    Dodaj ćwiczenie
+                </button>
+            </form>
+
+            <p id="warmupStatus" class="training-plan-status-message" role="status" aria-live="polite"></p>
+            <ul id="warmupExerciseList" class="warmup-exercise-list"></ul>
+        </section>
+    </main>
+</section>
+
 <!-- PLAN DŁUGOTERMINOWY -->
 
 <section id="trainingPlanView" class="hidden">
@@ -414,9 +470,14 @@
                 </button>
             </div>
         </div>
-        <button id="backToHistoryFromTrainingPlanButton" class="button button-secondary">
-            ← Historia
-        </button>
+        <div class="training-plan-header-actions">
+            <button id="backToHistoryFromTrainingPlanButton" type="button" class="button button-secondary">
+                ← Historia
+            </button>
+            <button id="backToLongTermPlansButton" type="button" class="button button-secondary hidden">
+                ← Plany
+            </button>
+        </div>
     </header>
 
     <main>
@@ -480,38 +541,53 @@
             </section>
             <section id="longTermPlanDetailView" class="hidden">
                 <div class="training-plan-view-heading long-term-plan-detail-heading">
-                    <button id="backToLongTermPlansButton" type="button" class="button button-secondary">
-                        ← Wszystkie plany
-                    </button>
                     <div class="long-term-plan-title">
                         <p class="eyebrow">PLAN DŁUGOTERMINOWY</p>
                         <h2 id="longTermPlanTitle"></h2>
-                        <button id="renameLongTermPlanButton" type="button" class="button button-secondary">
-                            Zmień nazwę
-                        </button>
-                        <button id="manageLongTermPlanAccessoriesButton" type="button" class="button button-secondary">
-                            Akcesoria
-                        </button>
                     </div>
                 </div>
                 <div class="long-term-plan-controls">
-                    <label class="long-term-plan-iteration-picker">
-                        Iteracja
-                        <select id="longTermPlanIterationSelect"></select>
-                    </label>
-                    <button id="createLongTermPlanIterationButton" type="button" class="button button-primary">
-                        Nowa iteracja
-                    </button>
-                </div>
-                <div class="long-term-plan-controls">
-                    <div class="long-term-plan-controls-group">
-                        <button id="addLongTermPlanWeekButton" type="button" class="button button-secondary">+ Tydzień</button>
-                        <button id="removeLongTermPlanWeekButton" type="button" class="button button-secondary">− Tydzień</button>
+                    <div class="long-term-plan-iteration-picker" aria-label="Wybór iteracji">
+                        <span>Iteracja</span>
+                        <div class="long-term-plan-iteration-stepper">
+                            <button
+                                id="previousLongTermPlanIterationButton"
+                                type="button"
+                                class="button button-secondary"
+                                aria-label="Poprzednia iteracja"
+                                title="Poprzednia iteracja"
+                            >←</button>
+                            <span id="longTermPlanIterationLabel" aria-live="polite"></span>
+                            <button
+                                id="nextLongTermPlanIterationButton"
+                                type="button"
+                                class="button button-secondary"
+                                aria-label="Następna iteracja"
+                                title="Następna iteracja"
+                            >→</button>
+                        </div>
                     </div>
-                    <div class="long-term-plan-controls-group">
-                        <button id="addLongTermPlanColumnButton" type="button" class="button button-secondary">+ Kolumna</button>
-                        <button id="removeLongTermPlanColumnButton" type="button" class="button button-secondary">− Kolumna</button>
-                    </div>
+                    <details id="longTermPlanActionsMenu" class="header-menu long-term-plan-actions-menu">
+                        <summary aria-label="Opcje iteracji" title="Opcje iteracji">⋯</summary>
+                        <div class="header-menu-items">
+                            <button id="renameLongTermPlanButton" type="button" class="button button-secondary">
+                                Zmień nazwę
+                            </button>
+                            <button id="manageLongTermPlanAccessoriesButton" type="button" class="button button-secondary">
+                                Akcesoria
+                            </button>
+                            <button id="copyLongTermPlanIterationButton" type="button" class="button button-secondary">
+                                Kopiuj iterację
+                            </button>
+                            <button id="createLongTermPlanIterationButton" type="button" class="button button-primary">
+                                Nowa iteracja
+                            </button>
+                            <button id="addLongTermPlanWeekButton" type="button" class="button button-secondary">+ Tydzień</button>
+                            <button id="removeLongTermPlanWeekButton" type="button" class="button button-secondary">− Tydzień</button>
+                            <button id="addLongTermPlanColumnButton" type="button" class="button button-secondary">+ Kolumna</button>
+                            <button id="removeLongTermPlanColumnButton" type="button" class="button button-secondary">− Kolumna</button>
+                        </div>
+                    </details>
                 </div>
                 <div id="longTermPlanGrid" class="long-term-plan-grid" tabindex="0"></div>
                 <section class="workout-notes-section long-term-iteration-notes-section">
@@ -778,9 +854,18 @@
 
     <header class="active-header">
 
-        <button id="backToHistoryButton" class="button button-primary">
-            ← Historia
-        </button>
+        <div id="activeWorkoutReturnActions" class="active-workout-return-actions">
+            <button id="backToHistoryButton" type="button" class="button button-primary">
+                ← Historia
+            </button>
+            <button
+                id="backToLongTermPlanFromWorkoutButton"
+                type="button"
+                class="button button-secondary hidden"
+            >
+                ← Plany długoterminowe
+            </button>
+        </div>
 
         <div class="active-title">
 
@@ -1066,6 +1151,30 @@
     </form>
 </dialog>
 
+<dialog id="copyLongTermPlanIterationDialog" class="dialog">
+    <form id="copyLongTermPlanIterationForm">
+        <div class="dialog-heading">
+            <div>
+                <h2>Kopiuj pola iteracji</h2>
+                <p id="copyLongTermPlanIterationTarget" class="muted"></p>
+            </div>
+        </div>
+        <label class="form-field">
+            Kopiuj pola z
+            <select id="copyLongTermPlanIterationSource" required></select>
+        </label>
+        <p class="muted">
+            Skopiowane zostaną układ tygodni i kolumn, treść pól oraz typ akcesoriów.
+            Przypięte treningi nie zostaną skopiowane.
+        </p>
+        <p id="copyLongTermPlanIterationStatus" class="training-plan-status-message" role="status"></p>
+        <div class="dialog-actions">
+            <button type="button" id="cancelCopyLongTermPlanIterationButton" class="button button-secondary">Anuluj</button>
+            <button type="submit" id="confirmCopyLongTermPlanIterationButton" class="button button-primary">Kopiuj pola</button>
+        </div>
+    </form>
+</dialog>
+
 <dialog id="pinWorkoutToLongTermPlanDayDialog" class="dialog">
     <form id="pinWorkoutToLongTermPlanDayForm">
         <div class="dialog-heading">
@@ -1078,6 +1187,7 @@
             Trening
             <select id="longTermPlanDayWorkoutSelect" required></select>
         </label>
+        <p class="muted">Do jednego pola możesz przypiąć kilka różnych treningów.</p>
         <p id="pinWorkoutToLongTermPlanDayStatus" class="training-plan-status-message" role="status"></p>
         <div class="dialog-actions">
             <button type="button" id="cancelPinWorkoutToLongTermPlanDayButton" class="button button-secondary">Anuluj</button>
